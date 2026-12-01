@@ -1,88 +1,92 @@
-# Stinger CVAT 2.82 deployment baseline
+# CVAT 2.82: the same two scripts on Stinger and new servers
 
-Repository: https://github.com/research-centre-rez/cvat
-Baseline branch: `stinger-v2.82.0-baseline`, based on upstream CVAT 2.82.0
-commit `02bd74fde78e00f770b7dfc3c33761ad9ab00095`.
+Repository: https://github.com/research-centre-rez/cvat . Feature branch: `portable-v2.82.0-deployment`, based on the verified Stinger baseline commit `3484bcf09eb7787801eec387b676803cb0c2731e` and upstream CVAT 2.82.0 commit `02bd74fde78e00f770b7dfc3c33761ad9ab00095`.
 
-Use `docker-compose.stinger.yml` for this installation's service configuration.
-The initial export was derived from the saved deployment and validated by resolving
-both files with Docker Compose and comparing their complete models. The final
-handoff additionally preserves the colleague's live Traefik setting described below.
-Ordinary settings,
-image pins, container mount targets and service names remain readable. Private
-values use meaningful CVR_STINGER_* variables loaded from `/etc/cvr-cvat/stinger.env.sh`.
-Never commit or distribute that root-only profile, runtime settings snapshots or
-resolved configuration. The original upstream docker-compose.yml remains source
-reference; it is not the Stinger deployment recipe.
+**Ordinary deployment changes go in `docker-compose.cvr.yml`. Both scripts select the correct installation profile automatically. Publishing code does not run a deployment.**
 
-Edit the explicit entries under `services:`. The retained `x-*` extension blocks
-are comparison/reference fragments; this normalized file has no anchors applying
-them to services, so editing those fragments alone does not change a service.
+## New Linux server
 
-Once baseline review and explicit deployment enablement are completed, the familiar
-workflow on this already-configured Stinger server is:
+Supported target: Linux x86-64, Docker Engine 20.10+ with Compose **2.24.4+**, Python 3, curl and util-linux (`flock`). Use a compatible NVIDIA driver and NVIDIA Container Toolkit if GPU SAM is wanted. The scripts do not install system packages, drivers, Docker or firewall rules. Native Windows/macOS/ARM deployment is not claimed; Docker Desktop/WSL variants need separate testing.
 
+```bash
+git clone --branch portable-v2.82.0-deployment https://github.com/research-centre-rez/cvat.git cvat
+cd cvat
+cp .env.example .env
+chmod 600 .env
+# Edit only CVAT_HOST and CVAT_BASE_URL in .env for a normal installation.
+./deploy_stinger.sh
+./deploy_sam.sh
+./deploy_stinger.sh --create-admin
 ```
-git clone --branch stinger-v2.82.0-baseline https://github.com/research-centre-rez/cvat.git cvat-stinger
-cd cvat-stinger
+
+Run as an account with Docker access, or consistently use `sudo` for the deployment commands. Docker-group membership is administrator-equivalent. Do not paste passwords into command arguments or Git. The `.env` file is ignored; the example is tracked. Default HTTP port is 8080. Access CVAT through the exact hostname/URL you configured, not another alias.
+
+The first script uses the unchanged upstream Compose and serverless definitions, a small portable-only override, then `docker-compose.cvr.yml`. It starts all 19 required services, creates the seven upstream named volumes and network, and pulls only missing images. Backend, all workers and UI use the accepted official **digest pins**. It waits up to 15 minutes for the 2.82 backend API to respond while official startup/migrations finish. On a fresh installation there is no account/data until you create an administrator and use CVAT.
+
+The SAM script installs **only** the SAM function and creates its Nuclio project if absent. It selects GPU when an NVIDIA driver/runtime is detected, otherwise CPU; use `--gpu` or `--cpu` to choose explicitly. CPU SAM is heavyweight and slower. It downloads the matching Nuclio CLI **1.16.3** into ignored `deployment/.tools/`, verifies the SHA256 published for the official release asset, and does not replace a global CLI. Internet access and adequate disk/RAM/VRAM are required. Function readiness does not prove real GPU inference: finish by testing SAM in a CVAT task. The upstream SAM build still downloads mutable dependencies/code/weights; it is not a reproducible image build.
+
+Only CVAT HTTP is published by the portable proxy configuration. Nuclio's unauthenticated dashboard is loopback-only. Database/Redis are not published to the host. This is a trusted-network installation recipe, **not** a complete internet-facing TLS/firewall/security configuration. Before exposing it publicly, configure a suitable TLS proxy, authentication/access policy and the corresponding CVAT proxy/CSRF settings. Do not copy Stinger's trusted-proxy CIDR to an unrelated network.
+
+## Existing Stinger
+
+Do **not** initialize fresh storage, overwrite `/home/stinger/cvat`, move the cutover settings files, or copy the private Stinger profile to another server.
+
+On Stinger the scripts automatically load the existing root-only `/etc/cvr-cvat/stinger.env.sh`. No re-entry of its generated values is required. The effective model is the captured **unchanged** `docker-compose.stinger.yml` followed by the **same shared** `docker-compose.cvr.yml`. The captured file remains a compatibility layer, not the template for a new server; ordinary changes belong in the shared override. Its original upstream `x-*` fragments do not drive its explicit services.
+
+Before adopting this feature branch on production, run **only**:
+
+```bash
+sudo ./deploy_stinger.sh --check
+sudo ./deploy_sam.sh --check
+```
+
+These are not inference tests. After review and an agreed application window, the familiar application command is:
+
+```bash
 sudo ./deploy_stinger.sh
-sudo ./deploy_sam.sh
 ```
 
-There is no build of my-cvat: the application uses the accepted official image pins.
-Stinger's existing private configuration is reused for each checkout; do not re-enter
-or publish its values. This profile is not a clean-server installer or bare-metal
-recovery procedure. On a replacement server restore/configure the private profile,
-settings files, images and data first.
+On Stinger this applies only server/UI/OPA/workers, using `--no-deps --no-build --pull never`. It does not start/recreate storage, Nuclio, Traefik or monitoring by default. The existing eight external volumes, network, mounts, private Python settings and trusted-header value are preserved. Shared overrides cannot silently replace those storage/network/mount identities or change the accepted application images. No private profile modification is part of publishing this feature.
 
-During preparation, deployment is DISABLED. `sudo ./deploy_stinger.sh --check`
-checks syntax without starting anything. The application helper will later apply only
-the explicit application service list, without dependencies, builds, pulls, force
-recreation, volume renewal/removal or orphan cleanup. Other services are excluded.
-A Nuclio configuration change requires an explicit service selection and separate
-enablement; it is not part of the default application operation. No deployment,
-SAM function, Git commit or push occurred during baseline preparation.
+**The earlier ad-hoc enable-marker files are not used by these replacement entry points. Running the apply command is an actual deployment action, not another check. Do not run it just to install/publish the source changes.**
 
-The SAM helper leaves a detected already-running SAM processor untouched, rather
-than rebuilding CVAT or every function. `sudo ./deploy_sam.sh --check` checks only
-processor presence, NOT inference/GPU compatibility. A separately approved
-`sudo ./deploy_sam.sh --redeploy` deploys only SAM, using captured network and Redis
-settings. It can download dependencies/weights and change the processor; it is not
-an automatic rollback or image-identical restore. Project/namespace, dashboard
-access, GPU and SAM functional checks remain part of that separate review.
+A separately reviewed Nuclio or proxy configuration change can target exactly its service:
 
-The accepted staged SAM maxRequestBodySize scalar was transplanted into the
-upstream function-gpu.yaml. This records source intent, not proof of the active
-processor's effective limit. Existing CVR runtime settings remain mounted at their
-current production paths; root-only backup copies were preserved under /etc/cvr-cvat.
-No private module contents were copied to Git.
+```bash
+sudo ./deploy_stinger.sh --apply nuclio
+# Or: sudo ./deploy_stinger.sh --apply traefik
+```
 
-The preserved SAM source limit is 134217728 bytes (128 MiB); its inherited `32MB`
-inline comment is outdated. No SAM deployment was performed to apply this value.
+Storage/monitoring changes need a separate infrastructure procedure. No command uses orphan cleanup, Compose down, force recreation, volume renewal/removal or automatic downgrade.
 
-On 1 December 2026, the operator confirmed full resolved configuration equality,
-successful private runtime-settings capture, a valid `deploy_stinger.sh --check`,
-and a running existing processor with `deploy_sam.sh --check`. Production was
-unchanged. These checks do not certify inference or absence of live-container drift.
+`sudo ./deploy_sam.sh` leaves the existing verified running SAM processor untouched. A changed source/device needs explicit `--redeploy`; this builds/deploys SAM only and can replace its processor. Existing Stinger uses its installed matching nuctl and captured project/network/Redis settings, not a downloaded replacement CLI. The processor's actual namespace is preserved. If the processor itself is absent, first confirm the namespace and add `CVR_STINGER_SAM_NAMESPACE` to the private profile as part of a reviewed recovery; the helper will not guess it or create a substitute Stinger project. Both CPU/GPU source files declare a 128 MiB request limit; this is not proof of the live processor's current limit.
 
-The operator also confirmed the colleague's uncommitted
-`TRAEFIK_ENTRYPOINTS_WEB_FORWARDEDHEADERS_TRUSTEDIPS` setting in the old Compose
-file and the running Traefik container environment. It was absent from the saved
-deployment manifest. The final source includes that setting through a new private
-profile variable captured from the existing container. This preserves declared
-runtime configuration; it is not a new proxy trust/security certification.
-Traefik has not been restarted and is excluded from the application helper's scope.
+## Maintenance
 
-For Jara's change, branch from `stinger-v2.82.0-baseline`, edit
-`docker-compose.stinger.yml`, and target the pull request to this baseline branch
-in the CVR fork, not the stale `develop` branch. The baseline deliberately uses
-the accepted upstream source and official application images, not the old custom
-my-cvat build. Application-code changes require a separate image-build plan;
-they are not applied just by running these configuration helpers.
+For Jara's one-line service change, branch from this feature branch (or the baseline after it is reviewed/merged), edit `docker-compose.cvr.yml`, and target the PR back to the appropriate deployment branch—not the stale `develop`. The same setting is then available on Stinger and portable installations. If a setting is intrinsically machine-specific, put it in the portable/local or Stinger-specific layer instead. Compose merges mappings by key and mounts by container target; ports are otherwise merged, not simply replaced.
 
-Before enabling any deployment, review the exact proposed change, reconcile the
-affected live services (and function project/namespace if SAM is affected), and
-test with isolated values/storage. Publishing this baseline does not enable or
-run a production deployment and does not merge it into the fork's old default branch.
-Do not run test containers with this production profile or production volumes.
-Prepare Jara's change on a feature branch and review/merge it before manual application.
+`--check` renders/validates configuration without an engine on the CVAT helper. SAM `--check` reads running containers but never invokes nuctl, downloads, repairs or deploys. Re-running portable deployment reuses its labelled volumes/containers; only missing images are pulled. Source changes are not automatically baked into the official images: application-code changes need a separate custom image plan.
+
+CVAT upgrades are deliberate: back up, select/review the new upstream source, update the shared image pins and version checks, reconcile overrides, then migrate in an agreed window. Existing mismatched application images cause refusal rather than an implicit upgrade/downgrade. Infrastructure image tags remain the upstream 2.82 choices; `--pull missing` avoids refreshing already-cached mutable tags, but a later completely fresh install can resolve them differently. For image-identical recovery, retain the verified image archives/digests as well as the source release.
+
+## Recovering a deleted checkout or replacing a server
+
+Git restores source/configuration templates, not tasks, users, annotations, keys or local secrets. Keep the local configuration and database/media/keys backups separately.
+
+A portable installation created by these helpers carries an ownership label. If its checkout disappears but Docker resources remain, clone the same release, restore `.env`, and rerun the scripts. For older unlabelled **verified compatible 2.82** portable containers, `--adopt-existing` is an explicit adoption option; it never removes another deployment or bypasses version/data-mapping checks. If only orphan/restored same-version volumes remain, `--reuse-data` acknowledges that their version and backups were checked. It does not restore archives or verify data contents. Do not use these recovery flags as an upgrade shortcut.
+
+For existing Stinger recovery, restore its private profile, required bind-mounted settings/configuration, exact images and data before selecting the Stinger profile. A full replacement/recovery requires a separately reviewed restore plan; running the fresh profile would create a different empty installation, not recover Stinger.
+
+## Verification status
+
+The included `python3 deployment/test_deployment.py` uses real Docker Compose normalization and synthetic values, plus isolated command mocks for lifecycle/service scope, collisions, data-reuse checks and SAM behavior. It needs the Compose CLI but does not need a running daemon or production data. Check-only commands and these tests do not install a stack.
+
+This feature has **not yet passed a real empty Linux-server CVAT startup plus SAM inference test**. The development Mac's Docker daemon was unavailable. Do not claim universal machine compatibility or production adoption until those runtime checks are completed. No production service was deployed/restarted during development.
+
+## References
+
+- Compose merging: https://docs.docker.com/compose/how-tos/multiple-compose-files/merge/
+- CVAT serverless installation: https://docs.cvat.ai/docs/administration/community/advanced/installation_automatic_annotation/
+- Pinned serverless definition: `components/serverless/docker-compose.serverless.yml` (Nuclio 1.16.3; the guide's older CLI example is not the selected version).
+- Official Nuclio 1.16.3 asset: https://github.com/nuclio/nuclio/releases/download/1.16.3/nuctl-1.16.3-linux-amd64
+- SHA256: `519df095e6e6f400093814bd45695242cebb3fa62e3dc96b3ec3929f4313ed9f`.

@@ -54,6 +54,9 @@ yarn-error.log*
 node_modules
 /*env*/
 /.*env*
+!/.env.example
+/deployment/.tools/
+/deployment/.deploy.lock
 perfkit.egg-info/
 
 # Ignore all js dists
