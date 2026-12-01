@@ -1,0 +1,1226 @@
+name: "cvat"
+networks:
+  existing_network_1:
+    name: "${CVR_STINGER_NETWORKS_EXISTING_NETWORK_1_NAME?Private Stinger setting is required}"
+    ipam: {}
+    external: true
+services:
+  cvat_clickhouse:
+    cgroup: "private"
+    command: []
+    container_name: "cvat_clickhouse"
+    entrypoint:
+      - "${CVR_STINGER_CVAT_CLICKHOUSE_ENTRYPOINT_0?Private Stinger setting is required}"
+    environment:
+      CLICKHOUSE_CONFIG: "${CVR_STINGER_CVAT_CLICKHOUSE_ENVIRONMENT_CLICKHOUSE_CONFIG?Private Stinger setting is required}"
+      CLICKHOUSE_DB: "${CVR_STINGER_CVAT_CLICKHOUSE_ENVIRONMENT_CLICKHOUSE_DB?Private Stinger setting is required}"
+      CLICKHOUSE_HOST: "${CVR_STINGER_CVAT_CLICKHOUSE_ENVIRONMENT_CLICKHOUSE_HOST?Private Stinger setting is required}"
+      CLICKHOUSE_PASSWORD: "${CVR_STINGER_CVAT_CLICKHOUSE_ENVIRONMENT_CLICKHOUSE_PASSWORD?Private Stinger setting is required}"
+      CLICKHOUSE_PORT: "${CVR_STINGER_CVAT_CLICKHOUSE_ENVIRONMENT_CLICKHOUSE_PORT?Private Stinger setting is required}"
+      CLICKHOUSE_USER: "${CVR_STINGER_CVAT_CLICKHOUSE_ENVIRONMENT_CLICKHOUSE_USER?Private Stinger setting is required}"
+      LANG: "en_US.UTF-8"
+      LANGUAGE: "${CVR_STINGER_CVAT_CLICKHOUSE_ENVIRONMENT_LANGUAGE?Private Stinger setting is required}"
+      LC_ALL: "en_US.UTF-8"
+      PATH: "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+      TZ: "UTC"
+    image: "sha256:769544382e1a9d43a0fccbef8aa6ac064a54f668df34d901ebd953db8d452bfe"
+    ipc: "private"
+    labels:
+      - "${CVR_STINGER_CVAT_CLICKHOUSE_LABELS_0?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_CLICKHOUSE_LABELS_1?Private Stinger setting is required}"
+    logging:
+      driver: "json-file"
+    networks:
+      existing_network_1:
+        aliases:
+          - "${CVR_STINGER_CVAT_CLICKHOUSE_NETWORKS_EXISTING_NETWORK_1_ALIASES_0?Private Stinger setting is required}"
+          - "cvat_clickhouse"
+    ports:
+      -
+        mode: "ingress"
+        host_ip: "127.0.0.1"
+        target: 8123
+        published: "8123"
+        protocol: "tcp"
+    restart: "always"
+    shm_size: "67108864"
+    volumes:
+      -
+        type: "volume"
+        source: "existing_volume_5"
+        target: "/var/lib/clickhouse"
+      -
+        type: "volume"
+        source: "existing_volume_1"
+        target: "/var/log/clickhouse-server"
+  cvat_db:
+    cgroup: "private"
+    command:
+      - "${CVR_STINGER_CVAT_DB_COMMAND_0?Private Stinger setting is required}"
+    container_name: "cvat_db"
+    entrypoint:
+      - "${CVR_STINGER_CVAT_DB_ENTRYPOINT_0?Private Stinger setting is required}"
+    environment:
+      DOCKER_PG_LLVM_DEPS: "${CVR_STINGER_CVAT_DB_ENVIRONMENT_DOCKER_PG_LLVM_DEPS?Private Stinger setting is required}"
+      GOSU_VERSION: "${CVR_STINGER_CVAT_DB_ENVIRONMENT_GOSU_VERSION?Private Stinger setting is required}"
+      LANG: "en_US.utf8"
+      PATH: "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+      PGDATA: "${CVR_STINGER_CVAT_DB_ENVIRONMENT_PGDATA?Private Stinger setting is required}"
+      PG_MAJOR: "${CVR_STINGER_CVAT_DB_ENVIRONMENT_PG_MAJOR?Private Stinger setting is required}"
+      PG_SHA256: "${CVR_STINGER_CVAT_DB_ENVIRONMENT_PG_SHA256?Private Stinger setting is required}"
+      PG_VERSION: "${CVR_STINGER_CVAT_DB_ENVIRONMENT_PG_VERSION?Private Stinger setting is required}"
+      POSTGRES_DB: "${CVR_STINGER_CVAT_DB_ENVIRONMENT_POSTGRES_DB?Private Stinger setting is required}"
+      POSTGRES_HOST_AUTH_METHOD: "${CVR_STINGER_CVAT_DB_ENVIRONMENT_POSTGRES_HOST_AUTH_METHOD?Private Stinger setting is required}"
+      POSTGRES_USER: "${CVR_STINGER_CVAT_DB_ENVIRONMENT_POSTGRES_USER?Private Stinger setting is required}"
+    image: "sha256:06686173a6ebc27c0f4687565ae0fe73342ea23d1e3813264ded5f5d2b29fe28"
+    ipc: "private"
+    logging:
+      driver: "json-file"
+    networks:
+      existing_network_1:
+        aliases:
+          - "cvat_db"
+    ports:
+      -
+        mode: "ingress"
+        host_ip: "127.0.0.1"
+        target: 5432
+        published: "5432"
+        protocol: "tcp"
+    restart: "always"
+    shm_size: "67108864"
+    stop_signal: "SIGINT"
+    volumes:
+      -
+        type: "volume"
+        source: "existing_volume_4"
+        target: "/var/lib/postgresql/data"
+    working_dir: "/"
+  cvat_grafana:
+    cgroup: "private"
+    command: []
+    container_name: "cvat_grafana"
+    entrypoint:
+      - "sh"
+      - "${CVR_STINGER_CVAT_GRAFANA_ENTRYPOINT_1?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_GRAFANA_ENTRYPOINT_2?Private Stinger setting is required}"
+    environment:
+      CLICKHOUSE_DB: "${CVR_STINGER_CVAT_GRAFANA_ENVIRONMENT_CLICKHOUSE_DB?Private Stinger setting is required}"
+      CLICKHOUSE_HOST: "${CVR_STINGER_CVAT_GRAFANA_ENVIRONMENT_CLICKHOUSE_HOST?Private Stinger setting is required}"
+      CLICKHOUSE_PASSWORD: "${CVR_STINGER_CVAT_GRAFANA_ENVIRONMENT_CLICKHOUSE_PASSWORD?Private Stinger setting is required}"
+      CLICKHOUSE_PORT: "${CVR_STINGER_CVAT_GRAFANA_ENVIRONMENT_CLICKHOUSE_PORT?Private Stinger setting is required}"
+      CLICKHOUSE_USER: "${CVR_STINGER_CVAT_GRAFANA_ENVIRONMENT_CLICKHOUSE_USER?Private Stinger setting is required}"
+      GF_AUTH_ANONYMOUS_ENABLED: "${CVR_STINGER_CVAT_GRAFANA_ENVIRONMENT_GF_AUTH_ANONYMOUS_ENABLED?Private Stinger setting is required}"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: "${CVR_STINGER_CVAT_GRAFANA_ENVIRONMENT_GF_AUTH_ANONYMOUS_ORG_ROLE?Private Stinger setting is required}"
+      GF_AUTH_BASIC_ENABLED: "${CVR_STINGER_CVAT_GRAFANA_ENVIRONMENT_GF_AUTH_BASIC_ENABLED?Private Stinger setting is required}"
+      GF_AUTH_DISABLE_LOGIN_FORM: "${CVR_STINGER_CVAT_GRAFANA_ENVIRONMENT_GF_AUTH_DISABLE_LOGIN_FORM?Private Stinger setting is required}"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: "${CVR_STINGER_CVAT_GRAFANA_ENVIRONMENT_GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH?Private Stinger setting is required}"
+      GF_INSTALL_PLUGINS: "${CVR_STINGER_CVAT_GRAFANA_ENVIRONMENT_GF_INSTALL_PLUGINS?Private Stinger setting is required}"
+      GF_PATHS_CONFIG: "${CVR_STINGER_CVAT_GRAFANA_ENVIRONMENT_GF_PATHS_CONFIG?Private Stinger setting is required}"
+      GF_PATHS_DATA: "${CVR_STINGER_CVAT_GRAFANA_ENVIRONMENT_GF_PATHS_DATA?Private Stinger setting is required}"
+      GF_PATHS_HOME: "${CVR_STINGER_CVAT_GRAFANA_ENVIRONMENT_GF_PATHS_HOME?Private Stinger setting is required}"
+      GF_PATHS_LOGS: "${CVR_STINGER_CVAT_GRAFANA_ENVIRONMENT_GF_PATHS_LOGS?Private Stinger setting is required}"
+      GF_PATHS_PLUGINS: "${CVR_STINGER_CVAT_GRAFANA_ENVIRONMENT_GF_PATHS_PLUGINS?Private Stinger setting is required}"
+      GF_PATHS_PROVISIONING: "${CVR_STINGER_CVAT_GRAFANA_ENVIRONMENT_GF_PATHS_PROVISIONING?Private Stinger setting is required}"
+      GF_SERVER_ROOT_URL: "${CVR_STINGER_CVAT_GRAFANA_ENVIRONMENT_GF_SERVER_ROOT_URL?Private Stinger setting is required}"
+      PATH: "/usr/share/grafana/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    image: "sha256:31656ec60d2e7c17b994d38d32f41aa13221cd2aa6d9cb6c2af521fb54ccd60d"
+    ipc: "private"
+    labels:
+      - "${CVR_STINGER_CVAT_GRAFANA_LABELS_0?Private Stinger setting is required}"
+    logging:
+      driver: "json-file"
+    networks:
+      existing_network_1:
+        aliases:
+          - "cvat_grafana"
+          - "${CVR_STINGER_CVAT_GRAFANA_NETWORKS_EXISTING_NETWORK_1_ALIASES_1?Private Stinger setting is required}"
+    restart: "always"
+    shm_size: "67108864"
+    user: "472"
+    volumes:
+      -
+        type: "bind"
+        source: "${CVR_STINGER_CVAT_GRAFANA_VOLUMES_0_SOURCE?Private Stinger setting is required}"
+        target: "/var/lib/grafana/dashboards"
+        read_only: true
+        bind:
+          propagation: "rprivate"
+    working_dir: "/usr/share/grafana"
+  cvat_opa:
+    cgroup: "private"
+    command:
+      - "run"
+      - "--server"
+      - "${CVR_STINGER_CVAT_OPA_COMMAND_2?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_OPA_COMMAND_3?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_OPA_COMMAND_4?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_OPA_COMMAND_5?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_OPA_COMMAND_6?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_OPA_COMMAND_7?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_OPA_COMMAND_8?Private Stinger setting is required}"
+    container_name: "cvat_opa"
+    entrypoint: null
+    environment:
+      PATH: "${CVR_STINGER_CVAT_OPA_ENVIRONMENT_PATH?Private Stinger setting is required}"
+      SSL_CERT_FILE: "${CVR_STINGER_CVAT_OPA_ENVIRONMENT_SSL_CERT_FILE?Private Stinger setting is required}"
+    image: "openpolicyagent/opa@sha256:b1400dba9c2356292d8229cbceddcd95158c7d2a8e1f53947ae3bd8e70478b61"
+    ipc: "private"
+    labels:
+      - "${CVR_STINGER_CVAT_OPA_LABELS_0?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_OPA_LABELS_1?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_OPA_LABELS_2?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_OPA_LABELS_3?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_OPA_LABELS_4?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_OPA_LABELS_5?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_OPA_LABELS_6?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_OPA_LABELS_7?Private Stinger setting is required}"
+    logging:
+      driver: "json-file"
+    networks:
+      existing_network_1:
+        aliases:
+          - "cvat_opa"
+          - "${CVR_STINGER_CVAT_OPA_NETWORKS_EXISTING_NETWORK_1_ALIASES_1?Private Stinger setting is required}"
+    ports:
+      -
+        mode: "ingress"
+        host_ip: "127.0.0.1"
+        target: 8181
+        published: "8181"
+        protocol: "tcp"
+    restart: "always"
+    shm_size: "67108864"
+  cvat_redis_inmem:
+    cgroup: "private"
+    command:
+      - "${CVR_STINGER_CVAT_REDIS_INMEM_COMMAND_0?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_REDIS_INMEM_COMMAND_1?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_REDIS_INMEM_COMMAND_2?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_REDIS_INMEM_COMMAND_3?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_REDIS_INMEM_COMMAND_4?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_REDIS_INMEM_COMMAND_5?Private Stinger setting is required}"
+    container_name: "cvat_redis_inmem"
+    entrypoint:
+      - "${CVR_STINGER_CVAT_REDIS_INMEM_ENTRYPOINT_0?Private Stinger setting is required}"
+    environment:
+      GOSU_VERSION: "${CVR_STINGER_CVAT_REDIS_INMEM_ENVIRONMENT_GOSU_VERSION?Private Stinger setting is required}"
+      PATH: "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+      REDIS_DOWNLOAD_SHA: "${CVR_STINGER_CVAT_REDIS_INMEM_ENVIRONMENT_REDIS_DOWNLOAD_SHA?Private Stinger setting is required}"
+      REDIS_DOWNLOAD_URL: "${CVR_STINGER_CVAT_REDIS_INMEM_ENVIRONMENT_REDIS_DOWNLOAD_URL?Private Stinger setting is required}"
+      REDIS_VERSION: "${CVR_STINGER_CVAT_REDIS_INMEM_ENVIRONMENT_REDIS_VERSION?Private Stinger setting is required}"
+    image: "sha256:645b5492c5740598de08c58f2d95a8d9aaab1bea00898d23df96950ffe78ffa1"
+    ipc: "private"
+    logging:
+      driver: "json-file"
+    networks:
+      existing_network_1:
+        aliases:
+          - "cvat_redis_inmem"
+    ports:
+      -
+        mode: "ingress"
+        host_ip: "127.0.0.1"
+        target: 6379
+        published: "6379"
+        protocol: "tcp"
+    restart: "always"
+    shm_size: "67108864"
+    volumes:
+      -
+        type: "volume"
+        source: "existing_volume_6"
+        target: "/data"
+    working_dir: "/data"
+  cvat_redis_ondisk:
+    cgroup: "private"
+    command:
+      - "${CVR_STINGER_CVAT_REDIS_ONDISK_COMMAND_0?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_REDIS_ONDISK_COMMAND_1?Private Stinger setting is required}"
+    container_name: "cvat_redis_ondisk"
+    entrypoint:
+      - "${CVR_STINGER_CVAT_REDIS_ONDISK_ENTRYPOINT_0?Private Stinger setting is required}"
+      - "-c"
+      - "${CVR_STINGER_CVAT_REDIS_ONDISK_ENTRYPOINT_2?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_REDIS_ONDISK_ENTRYPOINT_3?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_REDIS_ONDISK_ENTRYPOINT_4?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_REDIS_ONDISK_ENTRYPOINT_5?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_REDIS_ONDISK_ENTRYPOINT_6?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_REDIS_ONDISK_ENTRYPOINT_7?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_REDIS_ONDISK_ENTRYPOINT_8?Private Stinger setting is required}"
+    environment:
+      PATH: "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    healthcheck:
+      test:
+        - "CMD-SHELL"
+        - "${CVR_STINGER_CVAT_REDIS_ONDISK_HEALTHCHECK_TEST_1?Private Stinger setting is required}"
+      timeout: "3s"
+      interval: "30s"
+      retries: 3
+      start_period: "30s"
+    image: "sha256:8308770d3616619f9e41be20fe5c0566599d1235edf41ca12cfe78ad19a40a84"
+    init: true
+    ipc: "private"
+    labels:
+      - "${CVR_STINGER_CVAT_REDIS_ONDISK_LABELS_0?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_REDIS_ONDISK_LABELS_1?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_REDIS_ONDISK_LABELS_2?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_REDIS_ONDISK_LABELS_3?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_REDIS_ONDISK_LABELS_4?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_REDIS_ONDISK_LABELS_5?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_REDIS_ONDISK_LABELS_6?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_REDIS_ONDISK_LABELS_7?Private Stinger setting is required}"
+    logging:
+      driver: "json-file"
+    networks:
+      existing_network_1:
+        aliases:
+          - "cvat_redis_ondisk"
+    ports:
+      -
+        mode: "ingress"
+        host_ip: "127.0.0.1"
+        target: 6666
+        published: "6666"
+        protocol: "tcp"
+    restart: "always"
+    shm_size: "67108864"
+    user: "kvrocks"
+    volumes:
+      -
+        type: "volume"
+        source: "existing_volume_2"
+        target: "/var/lib/kvrocks"
+  cvat_server:
+    cgroup: "private"
+    command:
+      - "init"
+      - "run"
+      - "server"
+      - "${CVR_STINGER_CVAT_SERVER_COMMAND_3?Private Stinger setting is required}"
+    container_name: "cvat_server"
+    entrypoint: null
+    environment:
+      ADAPTIVE_AUTO_ANNOTATION: "${CVR_STINGER_CVAT_SERVER_ENVIRONMENT_ADAPTIVE_AUTO_ANNOTATION?Private Stinger setting is required}"
+      ALLOWED_HOSTS: "${CVR_STINGER_CVAT_SERVER_ENVIRONMENT_ALLOWED_HOSTS?Private Stinger setting is required}"
+      CLICKHOUSE_DB: "${CVR_STINGER_CVAT_SERVER_ENVIRONMENT_CLICKHOUSE_DB?Private Stinger setting is required}"
+      CLICKHOUSE_HOST: "${CVR_STINGER_CVAT_SERVER_ENVIRONMENT_CLICKHOUSE_HOST?Private Stinger setting is required}"
+      CLICKHOUSE_PASSWORD: "${CVR_STINGER_CVAT_SERVER_ENVIRONMENT_CLICKHOUSE_PASSWORD?Private Stinger setting is required}"
+      CLICKHOUSE_PORT: "${CVR_STINGER_CVAT_SERVER_ENVIRONMENT_CLICKHOUSE_PORT?Private Stinger setting is required}"
+      CLICKHOUSE_USER: "${CVR_STINGER_CVAT_SERVER_ENVIRONMENT_CLICKHOUSE_USER?Private Stinger setting is required}"
+      CVAT_ALLOW_STATIC_CACHE: "${CVR_STINGER_CVAT_SERVER_ENVIRONMENT_CVAT_ALLOW_STATIC_CACHE?Private Stinger setting is required}"
+      CVAT_ANALYTICS: "${CVR_STINGER_CVAT_SERVER_ENVIRONMENT_CVAT_ANALYTICS?Private Stinger setting is required}"
+      CVAT_BASE_URL: "${CVR_STINGER_CVAT_SERVER_ENVIRONMENT_CVAT_BASE_URL?Private Stinger setting is required}"
+      CVAT_CONFIGURATION: "production"
+      CVAT_HOST: "${CVR_STINGER_CVAT_SERVER_ENVIRONMENT_CVAT_HOST?Private Stinger setting is required}"
+      CVAT_LOG_IMPORT_ERRORS: "${CVR_STINGER_CVAT_SERVER_ENVIRONMENT_CVAT_LOG_IMPORT_ERRORS?Private Stinger setting is required}"
+      CVAT_NUM_PROXIES: "${CVR_STINGER_CVAT_SERVER_ENVIRONMENT_CVAT_NUM_PROXIES?Private Stinger setting is required}"
+      CVAT_POSTGRES_HOST: "${CVR_STINGER_CVAT_SERVER_ENVIRONMENT_CVAT_POSTGRES_HOST?Private Stinger setting is required}"
+      CVAT_REDIS_INMEM_HOST: "${CVR_STINGER_CVAT_SERVER_ENVIRONMENT_CVAT_REDIS_INMEM_HOST?Private Stinger setting is required}"
+      CVAT_REDIS_INMEM_PORT: "6379"
+      CVAT_REDIS_ONDISK_HOST: "${CVR_STINGER_CVAT_SERVER_ENVIRONMENT_CVAT_REDIS_ONDISK_HOST?Private Stinger setting is required}"
+      CVAT_REDIS_ONDISK_PORT: "6666"
+      DJANGO_LOG_SERVER_HOST: "${CVR_STINGER_CVAT_SERVER_ENVIRONMENT_DJANGO_LOG_SERVER_HOST?Private Stinger setting is required}"
+      DJANGO_LOG_SERVER_PORT: "${CVR_STINGER_CVAT_SERVER_ENVIRONMENT_DJANGO_LOG_SERVER_PORT?Private Stinger setting is required}"
+      DJANGO_MODWSGI_EXTRA_ARGS: "${CVR_STINGER_CVAT_SERVER_ENVIRONMENT_DJANGO_MODWSGI_EXTRA_ARGS?Private Stinger setting is required}"
+      DJANGO_SETTINGS_MODULE: "cvat.settings.cvr_live"
+      NUMPROCS: "2"
+      ONE_RUNNING_JOB_IN_QUEUE_PER_USER: null
+      SMOKESCREEN_OPTS: "${CVR_STINGER_CVAT_SERVER_ENVIRONMENT_SMOKESCREEN_OPTS?Private Stinger setting is required}"
+      http_proxy: "${CVR_STINGER_CVAT_SERVER_ENVIRONMENT_HTTP_PROXY?Private Stinger setting is required}"
+      https_proxy: "${CVR_STINGER_CVAT_SERVER_ENVIRONMENT_HTTPS_PROXY?Private Stinger setting is required}"
+      no_proxy: "${CVR_STINGER_CVAT_SERVER_ENVIRONMENT_NO_PROXY?Private Stinger setting is required}"
+    image: "cvat/server@sha256:e4ff37f1b598b35e65d399230443c4dd4a60fe6131c8952239c7089ea3b518fb"
+    ipc: "private"
+    labels:
+      - "${CVR_STINGER_CVAT_SERVER_LABELS_0?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_SERVER_LABELS_1?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_SERVER_LABELS_2?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_SERVER_LABELS_3?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_SERVER_LABELS_4?Private Stinger setting is required}"
+    logging:
+      driver: "json-file"
+    networks:
+      existing_network_1:
+        aliases:
+          - "${CVR_STINGER_CVAT_SERVER_NETWORKS_EXISTING_NETWORK_1_ALIASES_0?Private Stinger setting is required}"
+          - "cvat_server"
+    ports:
+      -
+        mode: "ingress"
+        host_ip: "127.0.0.1"
+        target: 9090
+        published: "9090"
+        protocol: "tcp"
+    restart: "always"
+    shm_size: "67108864"
+    volumes:
+      -
+        type: "volume"
+        source: "existing_volume_3"
+        target: "/home/django/data"
+      -
+        type: "volume"
+        source: "existing_volume_7"
+        target: "/home/django/keys"
+      -
+        type: "volume"
+        source: "existing_volume_8"
+        target: "/home/django/logs"
+      -
+        type: "bind"
+        source: "${CVR_STINGER_CVAT_SERVER_VOLUMES_3_SOURCE?Private Stinger setting is required}"
+        target: "/opt/cvat/cvat/settings/cvr_live.py"
+        read_only: true
+        bind: {}
+      -
+        type: "bind"
+        source: "${CVR_STINGER_CVAT_SERVER_VOLUMES_4_SOURCE?Private Stinger setting is required}"
+        target: "/opt/cvat/cvat/settings/cvr_staging.py"
+        read_only: true
+        bind: {}
+  cvat_ui:
+    cgroup: "private"
+    command: null
+    container_name: "cvat_ui"
+    entrypoint: null
+    environment:
+      DYNPKG_RELEASE: "${CVR_STINGER_CVAT_UI_ENVIRONMENT_DYNPKG_RELEASE?Private Stinger setting is required}"
+      NGINX_VERSION: "${CVR_STINGER_CVAT_UI_ENVIRONMENT_NGINX_VERSION?Private Stinger setting is required}"
+      PATH: "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+      PKG_RELEASE: "${CVR_STINGER_CVAT_UI_ENVIRONMENT_PKG_RELEASE?Private Stinger setting is required}"
+    image: "cvat/ui@sha256:d317c320fbcd60f1e07e9529706bd5d3af6ae9e40d659ac9449d655f3d71b47e"
+    ipc: "private"
+    labels:
+      - "${CVR_STINGER_CVAT_UI_LABELS_0?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_UI_LABELS_1?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_UI_LABELS_2?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_UI_LABELS_3?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_UI_LABELS_4?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_UI_LABELS_5?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_UI_LABELS_6?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_UI_LABELS_7?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_UI_LABELS_8?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_UI_LABELS_9?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_UI_LABELS_10?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_UI_LABELS_11?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_UI_LABELS_12?Private Stinger setting is required}"
+    logging:
+      driver: "json-file"
+    networks:
+      existing_network_1:
+        aliases:
+          - "cvat_ui"
+    restart: "always"
+    shm_size: "67108864"
+  cvat_vector:
+    cgroup: "private"
+    command: []
+    container_name: "cvat_vector"
+    entrypoint:
+      - "${CVR_STINGER_CVAT_VECTOR_ENTRYPOINT_0?Private Stinger setting is required}"
+    environment:
+      CLICKHOUSE_DB: "${CVR_STINGER_CVAT_VECTOR_ENVIRONMENT_CLICKHOUSE_DB?Private Stinger setting is required}"
+      CLICKHOUSE_HOST: "${CVR_STINGER_CVAT_VECTOR_ENVIRONMENT_CLICKHOUSE_HOST?Private Stinger setting is required}"
+      CLICKHOUSE_PASSWORD: "${CVR_STINGER_CVAT_VECTOR_ENVIRONMENT_CLICKHOUSE_PASSWORD?Private Stinger setting is required}"
+      CLICKHOUSE_PORT: "${CVR_STINGER_CVAT_VECTOR_ENVIRONMENT_CLICKHOUSE_PORT?Private Stinger setting is required}"
+      CLICKHOUSE_USER: "${CVR_STINGER_CVAT_VECTOR_ENVIRONMENT_CLICKHOUSE_USER?Private Stinger setting is required}"
+      PATH: "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    image: "sha256:d8ecc9831523be23a1d302faa49b85bf75ba60edd6f6580bbfe132e1b9d0e109"
+    ipc: "private"
+    logging:
+      driver: "json-file"
+    networks:
+      existing_network_1:
+        aliases:
+          - "cvat_vector"
+          - "${CVR_STINGER_CVAT_VECTOR_NETWORKS_EXISTING_NETWORK_1_ALIASES_1?Private Stinger setting is required}"
+    ports:
+      -
+        mode: "ingress"
+        host_ip: "127.0.0.1"
+        target: 8282
+        published: "8282"
+        protocol: "tcp"
+    restart: "always"
+    shm_size: "67108864"
+    user: "1000:1000"
+    volumes:
+      -
+        type: "bind"
+        source: "${CVR_STINGER_CVAT_VECTOR_VOLUMES_0_SOURCE?Private Stinger setting is required}"
+        target: "/etc/vector/vector.toml"
+        read_only: true
+        bind:
+          propagation: "rprivate"
+      -
+        type: "tmpfs"
+        target: "/vector-data-dir"
+  cvat_worker_annotation:
+    cgroup: "private"
+    command:
+      - "run"
+      - "worker"
+      - "annotation"
+    container_name: "cvat_worker_annotation"
+    entrypoint: null
+    environment:
+      CVAT_ALLOW_STATIC_CACHE: "${CVR_STINGER_CVAT_WORKER_ANNOTATION_ENVIRONMENT_CVAT_ALLOW_STATIC_CACHE?Private Stinger setting is required}"
+      CVAT_CONFIGURATION: "production"
+      CVAT_LOG_IMPORT_ERRORS: "${CVR_STINGER_CVAT_WORKER_ANNOTATION_ENVIRONMENT_CVAT_LOG_IMPORT_ERRORS?Private Stinger setting is required}"
+      CVAT_NUM_PROXIES: "${CVR_STINGER_CVAT_WORKER_ANNOTATION_ENVIRONMENT_CVAT_NUM_PROXIES?Private Stinger setting is required}"
+      CVAT_POSTGRES_HOST: "${CVR_STINGER_CVAT_WORKER_ANNOTATION_ENVIRONMENT_CVAT_POSTGRES_HOST?Private Stinger setting is required}"
+      CVAT_REDIS_INMEM_HOST: "${CVR_STINGER_CVAT_WORKER_ANNOTATION_ENVIRONMENT_CVAT_REDIS_INMEM_HOST?Private Stinger setting is required}"
+      CVAT_REDIS_INMEM_PORT: "6379"
+      CVAT_REDIS_ONDISK_HOST: "${CVR_STINGER_CVAT_WORKER_ANNOTATION_ENVIRONMENT_CVAT_REDIS_ONDISK_HOST?Private Stinger setting is required}"
+      CVAT_REDIS_ONDISK_PORT: "6666"
+      DJANGO_LOG_SERVER_HOST: "${CVR_STINGER_CVAT_WORKER_ANNOTATION_ENVIRONMENT_DJANGO_LOG_SERVER_HOST?Private Stinger setting is required}"
+      DJANGO_LOG_SERVER_PORT: "${CVR_STINGER_CVAT_WORKER_ANNOTATION_ENVIRONMENT_DJANGO_LOG_SERVER_PORT?Private Stinger setting is required}"
+      DJANGO_SETTINGS_MODULE: "cvat.settings.cvr_live"
+      NUMPROCS: "1"
+      SMOKESCREEN_OPTS: "${CVR_STINGER_CVAT_WORKER_ANNOTATION_ENVIRONMENT_SMOKESCREEN_OPTS?Private Stinger setting is required}"
+      http_proxy: "${CVR_STINGER_CVAT_WORKER_ANNOTATION_ENVIRONMENT_HTTP_PROXY?Private Stinger setting is required}"
+      https_proxy: "${CVR_STINGER_CVAT_WORKER_ANNOTATION_ENVIRONMENT_HTTPS_PROXY?Private Stinger setting is required}"
+      no_proxy: "${CVR_STINGER_CVAT_WORKER_ANNOTATION_ENVIRONMENT_NO_PROXY?Private Stinger setting is required}"
+    image: "cvat/server@sha256:e4ff37f1b598b35e65d399230443c4dd4a60fe6131c8952239c7089ea3b518fb"
+    ipc: "private"
+    labels:
+      - "${CVR_STINGER_CVAT_WORKER_ANNOTATION_LABELS_0?Private Stinger setting is required}"
+    logging:
+      driver: "json-file"
+    networks:
+      existing_network_1:
+        aliases:
+          - "cvat_worker_annotation"
+    ports:
+      -
+        mode: "ingress"
+        host_ip: "127.0.0.1"
+        target: 9091
+        published: "9091"
+        protocol: "tcp"
+    restart: "always"
+    shm_size: "67108864"
+    volumes:
+      -
+        type: "volume"
+        source: "existing_volume_3"
+        target: "/home/django/data"
+      -
+        type: "volume"
+        source: "existing_volume_7"
+        target: "/home/django/keys"
+      -
+        type: "volume"
+        source: "existing_volume_8"
+        target: "/home/django/logs"
+      -
+        type: "bind"
+        source: "${CVR_STINGER_CVAT_WORKER_ANNOTATION_VOLUMES_3_SOURCE?Private Stinger setting is required}"
+        target: "/opt/cvat/cvat/settings/cvr_live.py"
+        read_only: true
+        bind: {}
+      -
+        type: "bind"
+        source: "${CVR_STINGER_CVAT_WORKER_ANNOTATION_VOLUMES_4_SOURCE?Private Stinger setting is required}"
+        target: "/opt/cvat/cvat/settings/cvr_staging.py"
+        read_only: true
+        bind: {}
+  cvat_worker_chunks:
+    cgroup: "private"
+    command:
+      - "run"
+      - "worker"
+      - "chunks"
+    container_name: "cvat_worker_chunks"
+    entrypoint: null
+    environment:
+      CVAT_ALLOW_STATIC_CACHE: "${CVR_STINGER_CVAT_WORKER_CHUNKS_ENVIRONMENT_CVAT_ALLOW_STATIC_CACHE?Private Stinger setting is required}"
+      CVAT_CONFIGURATION: "production"
+      CVAT_LOG_IMPORT_ERRORS: "${CVR_STINGER_CVAT_WORKER_CHUNKS_ENVIRONMENT_CVAT_LOG_IMPORT_ERRORS?Private Stinger setting is required}"
+      CVAT_NUM_PROXIES: "${CVR_STINGER_CVAT_WORKER_CHUNKS_ENVIRONMENT_CVAT_NUM_PROXIES?Private Stinger setting is required}"
+      CVAT_POSTGRES_HOST: "${CVR_STINGER_CVAT_WORKER_CHUNKS_ENVIRONMENT_CVAT_POSTGRES_HOST?Private Stinger setting is required}"
+      CVAT_REDIS_INMEM_HOST: "${CVR_STINGER_CVAT_WORKER_CHUNKS_ENVIRONMENT_CVAT_REDIS_INMEM_HOST?Private Stinger setting is required}"
+      CVAT_REDIS_INMEM_PORT: "6379"
+      CVAT_REDIS_ONDISK_HOST: "${CVR_STINGER_CVAT_WORKER_CHUNKS_ENVIRONMENT_CVAT_REDIS_ONDISK_HOST?Private Stinger setting is required}"
+      CVAT_REDIS_ONDISK_PORT: "6666"
+      DJANGO_LOG_SERVER_HOST: "${CVR_STINGER_CVAT_WORKER_CHUNKS_ENVIRONMENT_DJANGO_LOG_SERVER_HOST?Private Stinger setting is required}"
+      DJANGO_LOG_SERVER_PORT: "${CVR_STINGER_CVAT_WORKER_CHUNKS_ENVIRONMENT_DJANGO_LOG_SERVER_PORT?Private Stinger setting is required}"
+      DJANGO_SETTINGS_MODULE: "cvat.settings.cvr_live"
+      NUMPROCS: "2"
+      SMOKESCREEN_OPTS: "${CVR_STINGER_CVAT_WORKER_CHUNKS_ENVIRONMENT_SMOKESCREEN_OPTS?Private Stinger setting is required}"
+      http_proxy: "${CVR_STINGER_CVAT_WORKER_CHUNKS_ENVIRONMENT_HTTP_PROXY?Private Stinger setting is required}"
+      https_proxy: "${CVR_STINGER_CVAT_WORKER_CHUNKS_ENVIRONMENT_HTTPS_PROXY?Private Stinger setting is required}"
+      no_proxy: "${CVR_STINGER_CVAT_WORKER_CHUNKS_ENVIRONMENT_NO_PROXY?Private Stinger setting is required}"
+    image: "cvat/server@sha256:e4ff37f1b598b35e65d399230443c4dd4a60fe6131c8952239c7089ea3b518fb"
+    ipc: "private"
+    labels:
+      - "${CVR_STINGER_CVAT_WORKER_CHUNKS_LABELS_0?Private Stinger setting is required}"
+    logging:
+      driver: "json-file"
+    networks:
+      existing_network_1:
+        aliases:
+          - "cvat_worker_chunks"
+    restart: "always"
+    shm_size: "67108864"
+    volumes:
+      -
+        type: "volume"
+        source: "existing_volume_3"
+        target: "/home/django/data"
+      -
+        type: "volume"
+        source: "existing_volume_7"
+        target: "/home/django/keys"
+      -
+        type: "volume"
+        source: "existing_volume_8"
+        target: "/home/django/logs"
+      -
+        type: "bind"
+        source: "${CVR_STINGER_CVAT_WORKER_CHUNKS_VOLUMES_3_SOURCE?Private Stinger setting is required}"
+        target: "/opt/cvat/cvat/settings/cvr_live.py"
+        read_only: true
+        bind: {}
+      -
+        type: "bind"
+        source: "${CVR_STINGER_CVAT_WORKER_CHUNKS_VOLUMES_4_SOURCE?Private Stinger setting is required}"
+        target: "/opt/cvat/cvat/settings/cvr_staging.py"
+        read_only: true
+        bind: {}
+  cvat_worker_consensus:
+    cgroup: "private"
+    command:
+      - "run"
+      - "worker"
+      - "consensus"
+    container_name: "cvat_worker_consensus"
+    entrypoint: null
+    environment:
+      CVAT_ALLOW_STATIC_CACHE: "${CVR_STINGER_CVAT_WORKER_CONSENSUS_ENVIRONMENT_CVAT_ALLOW_STATIC_CACHE?Private Stinger setting is required}"
+      CVAT_CONFIGURATION: "production"
+      CVAT_LOG_IMPORT_ERRORS: "${CVR_STINGER_CVAT_WORKER_CONSENSUS_ENVIRONMENT_CVAT_LOG_IMPORT_ERRORS?Private Stinger setting is required}"
+      CVAT_NUM_PROXIES: "${CVR_STINGER_CVAT_WORKER_CONSENSUS_ENVIRONMENT_CVAT_NUM_PROXIES?Private Stinger setting is required}"
+      CVAT_POSTGRES_HOST: "${CVR_STINGER_CVAT_WORKER_CONSENSUS_ENVIRONMENT_CVAT_POSTGRES_HOST?Private Stinger setting is required}"
+      CVAT_REDIS_INMEM_HOST: "${CVR_STINGER_CVAT_WORKER_CONSENSUS_ENVIRONMENT_CVAT_REDIS_INMEM_HOST?Private Stinger setting is required}"
+      CVAT_REDIS_INMEM_PORT: "6379"
+      CVAT_REDIS_ONDISK_HOST: "${CVR_STINGER_CVAT_WORKER_CONSENSUS_ENVIRONMENT_CVAT_REDIS_ONDISK_HOST?Private Stinger setting is required}"
+      CVAT_REDIS_ONDISK_PORT: "6666"
+      DJANGO_LOG_SERVER_HOST: "${CVR_STINGER_CVAT_WORKER_CONSENSUS_ENVIRONMENT_DJANGO_LOG_SERVER_HOST?Private Stinger setting is required}"
+      DJANGO_LOG_SERVER_PORT: "${CVR_STINGER_CVAT_WORKER_CONSENSUS_ENVIRONMENT_DJANGO_LOG_SERVER_PORT?Private Stinger setting is required}"
+      DJANGO_SETTINGS_MODULE: "cvat.settings.cvr_live"
+      NUMPROCS: "1"
+      SMOKESCREEN_OPTS: "${CVR_STINGER_CVAT_WORKER_CONSENSUS_ENVIRONMENT_SMOKESCREEN_OPTS?Private Stinger setting is required}"
+      http_proxy: "${CVR_STINGER_CVAT_WORKER_CONSENSUS_ENVIRONMENT_HTTP_PROXY?Private Stinger setting is required}"
+      https_proxy: "${CVR_STINGER_CVAT_WORKER_CONSENSUS_ENVIRONMENT_HTTPS_PROXY?Private Stinger setting is required}"
+      no_proxy: "${CVR_STINGER_CVAT_WORKER_CONSENSUS_ENVIRONMENT_NO_PROXY?Private Stinger setting is required}"
+    image: "cvat/server@sha256:e4ff37f1b598b35e65d399230443c4dd4a60fe6131c8952239c7089ea3b518fb"
+    ipc: "private"
+    labels:
+      - "${CVR_STINGER_CVAT_WORKER_CONSENSUS_LABELS_0?Private Stinger setting is required}"
+    logging:
+      driver: "json-file"
+    networks:
+      existing_network_1:
+        aliases:
+          - "cvat_worker_consensus"
+    ports:
+      -
+        mode: "ingress"
+        host_ip: "127.0.0.1"
+        target: 9096
+        published: "9096"
+        protocol: "tcp"
+    restart: "always"
+    shm_size: "67108864"
+    volumes:
+      -
+        type: "volume"
+        source: "existing_volume_3"
+        target: "/home/django/data"
+      -
+        type: "volume"
+        source: "existing_volume_7"
+        target: "/home/django/keys"
+      -
+        type: "volume"
+        source: "existing_volume_8"
+        target: "/home/django/logs"
+      -
+        type: "bind"
+        source: "${CVR_STINGER_CVAT_WORKER_CONSENSUS_VOLUMES_3_SOURCE?Private Stinger setting is required}"
+        target: "/opt/cvat/cvat/settings/cvr_live.py"
+        read_only: true
+        bind: {}
+      -
+        type: "bind"
+        source: "${CVR_STINGER_CVAT_WORKER_CONSENSUS_VOLUMES_4_SOURCE?Private Stinger setting is required}"
+        target: "/opt/cvat/cvat/settings/cvr_staging.py"
+        read_only: true
+        bind: {}
+  cvat_worker_export:
+    cgroup: "private"
+    command:
+      - "run"
+      - "worker"
+      - "export"
+      - "${CVR_STINGER_CVAT_WORKER_EXPORT_COMMAND_3?Private Stinger setting is required}"
+    container_name: "cvat_worker_export"
+    entrypoint: null
+    environment:
+      CLICKHOUSE_DB: "${CVR_STINGER_CVAT_WORKER_EXPORT_ENVIRONMENT_CLICKHOUSE_DB?Private Stinger setting is required}"
+      CLICKHOUSE_HOST: "${CVR_STINGER_CVAT_WORKER_EXPORT_ENVIRONMENT_CLICKHOUSE_HOST?Private Stinger setting is required}"
+      CLICKHOUSE_PASSWORD: "${CVR_STINGER_CVAT_WORKER_EXPORT_ENVIRONMENT_CLICKHOUSE_PASSWORD?Private Stinger setting is required}"
+      CLICKHOUSE_PORT: "${CVR_STINGER_CVAT_WORKER_EXPORT_ENVIRONMENT_CLICKHOUSE_PORT?Private Stinger setting is required}"
+      CLICKHOUSE_USER: "${CVR_STINGER_CVAT_WORKER_EXPORT_ENVIRONMENT_CLICKHOUSE_USER?Private Stinger setting is required}"
+      CVAT_ALLOW_STATIC_CACHE: "${CVR_STINGER_CVAT_WORKER_EXPORT_ENVIRONMENT_CVAT_ALLOW_STATIC_CACHE?Private Stinger setting is required}"
+      CVAT_CONFIGURATION: "production"
+      CVAT_LOG_IMPORT_ERRORS: "${CVR_STINGER_CVAT_WORKER_EXPORT_ENVIRONMENT_CVAT_LOG_IMPORT_ERRORS?Private Stinger setting is required}"
+      CVAT_NUM_PROXIES: "${CVR_STINGER_CVAT_WORKER_EXPORT_ENVIRONMENT_CVAT_NUM_PROXIES?Private Stinger setting is required}"
+      CVAT_POSTGRES_HOST: "${CVR_STINGER_CVAT_WORKER_EXPORT_ENVIRONMENT_CVAT_POSTGRES_HOST?Private Stinger setting is required}"
+      CVAT_REDIS_INMEM_HOST: "${CVR_STINGER_CVAT_WORKER_EXPORT_ENVIRONMENT_CVAT_REDIS_INMEM_HOST?Private Stinger setting is required}"
+      CVAT_REDIS_INMEM_PORT: "6379"
+      CVAT_REDIS_ONDISK_HOST: "${CVR_STINGER_CVAT_WORKER_EXPORT_ENVIRONMENT_CVAT_REDIS_ONDISK_HOST?Private Stinger setting is required}"
+      CVAT_REDIS_ONDISK_PORT: "6666"
+      DJANGO_LOG_SERVER_HOST: "${CVR_STINGER_CVAT_WORKER_EXPORT_ENVIRONMENT_DJANGO_LOG_SERVER_HOST?Private Stinger setting is required}"
+      DJANGO_LOG_SERVER_PORT: "${CVR_STINGER_CVAT_WORKER_EXPORT_ENVIRONMENT_DJANGO_LOG_SERVER_PORT?Private Stinger setting is required}"
+      DJANGO_SETTINGS_MODULE: "cvat.settings.cvr_live"
+      NUMPROCS: "2"
+      SMOKESCREEN_OPTS: "${CVR_STINGER_CVAT_WORKER_EXPORT_ENVIRONMENT_SMOKESCREEN_OPTS?Private Stinger setting is required}"
+      http_proxy: "${CVR_STINGER_CVAT_WORKER_EXPORT_ENVIRONMENT_HTTP_PROXY?Private Stinger setting is required}"
+      https_proxy: "${CVR_STINGER_CVAT_WORKER_EXPORT_ENVIRONMENT_HTTPS_PROXY?Private Stinger setting is required}"
+      no_proxy: "${CVR_STINGER_CVAT_WORKER_EXPORT_ENVIRONMENT_NO_PROXY?Private Stinger setting is required}"
+    image: "cvat/server@sha256:e4ff37f1b598b35e65d399230443c4dd4a60fe6131c8952239c7089ea3b518fb"
+    ipc: "private"
+    labels:
+      - "${CVR_STINGER_CVAT_WORKER_EXPORT_LABELS_0?Private Stinger setting is required}"
+    logging:
+      driver: "json-file"
+    networks:
+      existing_network_1:
+        aliases:
+          - "cvat_worker_export"
+    ports:
+      -
+        mode: "ingress"
+        host_ip: "0.0.0.0"
+        target: 9092
+        published: "9092"
+        protocol: "tcp"
+      -
+        mode: "ingress"
+        host_ip: "::"
+        target: 9092
+        published: "9092"
+        protocol: "tcp"
+    restart: "always"
+    shm_size: "67108864"
+    volumes:
+      -
+        type: "volume"
+        source: "existing_volume_3"
+        target: "/home/django/data"
+      -
+        type: "volume"
+        source: "existing_volume_7"
+        target: "/home/django/keys"
+      -
+        type: "volume"
+        source: "existing_volume_8"
+        target: "/home/django/logs"
+      -
+        type: "bind"
+        source: "${CVR_STINGER_CVAT_WORKER_EXPORT_VOLUMES_3_SOURCE?Private Stinger setting is required}"
+        target: "/opt/cvat/cvat/settings/cvr_live.py"
+        read_only: true
+        bind: {}
+      -
+        type: "bind"
+        source: "${CVR_STINGER_CVAT_WORKER_EXPORT_VOLUMES_4_SOURCE?Private Stinger setting is required}"
+        target: "/opt/cvat/cvat/settings/cvr_staging.py"
+        read_only: true
+        bind: {}
+  cvat_worker_import:
+    cgroup: "private"
+    command:
+      - "run"
+      - "worker"
+      - "import"
+      - "${CVR_STINGER_CVAT_WORKER_IMPORT_COMMAND_3?Private Stinger setting is required}"
+    container_name: "cvat_worker_import"
+    entrypoint: null
+    environment:
+      CVAT_ALLOW_STATIC_CACHE: "${CVR_STINGER_CVAT_WORKER_IMPORT_ENVIRONMENT_CVAT_ALLOW_STATIC_CACHE?Private Stinger setting is required}"
+      CVAT_CONFIGURATION: "production"
+      CVAT_LOG_IMPORT_ERRORS: "${CVR_STINGER_CVAT_WORKER_IMPORT_ENVIRONMENT_CVAT_LOG_IMPORT_ERRORS?Private Stinger setting is required}"
+      CVAT_NUM_PROXIES: "${CVR_STINGER_CVAT_WORKER_IMPORT_ENVIRONMENT_CVAT_NUM_PROXIES?Private Stinger setting is required}"
+      CVAT_POSTGRES_HOST: "${CVR_STINGER_CVAT_WORKER_IMPORT_ENVIRONMENT_CVAT_POSTGRES_HOST?Private Stinger setting is required}"
+      CVAT_REDIS_INMEM_HOST: "${CVR_STINGER_CVAT_WORKER_IMPORT_ENVIRONMENT_CVAT_REDIS_INMEM_HOST?Private Stinger setting is required}"
+      CVAT_REDIS_INMEM_PORT: "6379"
+      CVAT_REDIS_ONDISK_HOST: "${CVR_STINGER_CVAT_WORKER_IMPORT_ENVIRONMENT_CVAT_REDIS_ONDISK_HOST?Private Stinger setting is required}"
+      CVAT_REDIS_ONDISK_PORT: "6666"
+      DJANGO_LOG_SERVER_HOST: "${CVR_STINGER_CVAT_WORKER_IMPORT_ENVIRONMENT_DJANGO_LOG_SERVER_HOST?Private Stinger setting is required}"
+      DJANGO_LOG_SERVER_PORT: "${CVR_STINGER_CVAT_WORKER_IMPORT_ENVIRONMENT_DJANGO_LOG_SERVER_PORT?Private Stinger setting is required}"
+      DJANGO_SETTINGS_MODULE: "cvat.settings.cvr_live"
+      NUMPROCS: "2"
+      SMOKESCREEN_OPTS: "${CVR_STINGER_CVAT_WORKER_IMPORT_ENVIRONMENT_SMOKESCREEN_OPTS?Private Stinger setting is required}"
+      http_proxy: "${CVR_STINGER_CVAT_WORKER_IMPORT_ENVIRONMENT_HTTP_PROXY?Private Stinger setting is required}"
+      https_proxy: "${CVR_STINGER_CVAT_WORKER_IMPORT_ENVIRONMENT_HTTPS_PROXY?Private Stinger setting is required}"
+      no_proxy: "${CVR_STINGER_CVAT_WORKER_IMPORT_ENVIRONMENT_NO_PROXY?Private Stinger setting is required}"
+    image: "cvat/server@sha256:e4ff37f1b598b35e65d399230443c4dd4a60fe6131c8952239c7089ea3b518fb"
+    ipc: "private"
+    labels:
+      - "${CVR_STINGER_CVAT_WORKER_IMPORT_LABELS_0?Private Stinger setting is required}"
+    logging:
+      driver: "json-file"
+    networks:
+      existing_network_1:
+        aliases:
+          - "cvat_worker_import"
+    ports:
+      -
+        mode: "ingress"
+        host_ip: "127.0.0.1"
+        target: 9093
+        published: "9093"
+        protocol: "tcp"
+    restart: "always"
+    shm_size: "67108864"
+    volumes:
+      -
+        type: "volume"
+        source: "existing_volume_3"
+        target: "/home/django/data"
+      -
+        type: "volume"
+        source: "existing_volume_7"
+        target: "/home/django/keys"
+      -
+        type: "volume"
+        source: "existing_volume_8"
+        target: "/home/django/logs"
+      -
+        type: "bind"
+        source: "${CVR_STINGER_CVAT_WORKER_IMPORT_VOLUMES_3_SOURCE?Private Stinger setting is required}"
+        target: "/opt/cvat/cvat/settings/cvr_live.py"
+        read_only: true
+        bind: {}
+      -
+        type: "bind"
+        source: "${CVR_STINGER_CVAT_WORKER_IMPORT_VOLUMES_4_SOURCE?Private Stinger setting is required}"
+        target: "/opt/cvat/cvat/settings/cvr_staging.py"
+        read_only: true
+        bind: {}
+  cvat_worker_quality_reports:
+    cgroup: "private"
+    command:
+      - "run"
+      - "worker"
+      - "quality_reports"
+    container_name: "cvat_worker_quality_reports"
+    entrypoint: null
+    environment:
+      CVAT_ALLOW_STATIC_CACHE: "${CVR_STINGER_CVAT_WORKER_QUALITY_REPORTS_ENVIRONMENT_CVAT_ALLOW_STATIC_CACHE?Private Stinger setting is required}"
+      CVAT_CONFIGURATION: "production"
+      CVAT_LOG_IMPORT_ERRORS: "${CVR_STINGER_CVAT_WORKER_QUALITY_REPORTS_ENVIRONMENT_CVAT_LOG_IMPORT_ERRORS?Private Stinger setting is required}"
+      CVAT_NUM_PROXIES: "${CVR_STINGER_CVAT_WORKER_QUALITY_REPORTS_ENVIRONMENT_CVAT_NUM_PROXIES?Private Stinger setting is required}"
+      CVAT_POSTGRES_HOST: "${CVR_STINGER_CVAT_WORKER_QUALITY_REPORTS_ENVIRONMENT_CVAT_POSTGRES_HOST?Private Stinger setting is required}"
+      CVAT_REDIS_INMEM_HOST: "${CVR_STINGER_CVAT_WORKER_QUALITY_REPORTS_ENVIRONMENT_CVAT_REDIS_INMEM_HOST?Private Stinger setting is required}"
+      CVAT_REDIS_INMEM_PORT: "6379"
+      CVAT_REDIS_ONDISK_HOST: "${CVR_STINGER_CVAT_WORKER_QUALITY_REPORTS_ENVIRONMENT_CVAT_REDIS_ONDISK_HOST?Private Stinger setting is required}"
+      CVAT_REDIS_ONDISK_PORT: "6666"
+      DJANGO_LOG_SERVER_HOST: "${CVR_STINGER_CVAT_WORKER_QUALITY_REPORTS_ENVIRONMENT_DJANGO_LOG_SERVER_HOST?Private Stinger setting is required}"
+      DJANGO_LOG_SERVER_PORT: "${CVR_STINGER_CVAT_WORKER_QUALITY_REPORTS_ENVIRONMENT_DJANGO_LOG_SERVER_PORT?Private Stinger setting is required}"
+      DJANGO_SETTINGS_MODULE: "cvat.settings.cvr_live"
+      NUMPROCS: "1"
+      SMOKESCREEN_OPTS: "${CVR_STINGER_CVAT_WORKER_QUALITY_REPORTS_ENVIRONMENT_SMOKESCREEN_OPTS?Private Stinger setting is required}"
+      http_proxy: "${CVR_STINGER_CVAT_WORKER_QUALITY_REPORTS_ENVIRONMENT_HTTP_PROXY?Private Stinger setting is required}"
+      https_proxy: "${CVR_STINGER_CVAT_WORKER_QUALITY_REPORTS_ENVIRONMENT_HTTPS_PROXY?Private Stinger setting is required}"
+      no_proxy: "${CVR_STINGER_CVAT_WORKER_QUALITY_REPORTS_ENVIRONMENT_NO_PROXY?Private Stinger setting is required}"
+    image: "cvat/server@sha256:e4ff37f1b598b35e65d399230443c4dd4a60fe6131c8952239c7089ea3b518fb"
+    ipc: "private"
+    labels:
+      - "${CVR_STINGER_CVAT_WORKER_QUALITY_REPORTS_LABELS_0?Private Stinger setting is required}"
+    logging:
+      driver: "json-file"
+    networks:
+      existing_network_1:
+        aliases:
+          - "cvat_worker_quality_reports"
+    ports:
+      -
+        mode: "ingress"
+        host_ip: "127.0.0.1"
+        target: 9094
+        published: "9094"
+        protocol: "tcp"
+    restart: "always"
+    shm_size: "67108864"
+    volumes:
+      -
+        type: "volume"
+        source: "existing_volume_3"
+        target: "/home/django/data"
+      -
+        type: "volume"
+        source: "existing_volume_7"
+        target: "/home/django/keys"
+      -
+        type: "volume"
+        source: "existing_volume_8"
+        target: "/home/django/logs"
+      -
+        type: "bind"
+        source: "${CVR_STINGER_CVAT_WORKER_QUALITY_REPORTS_VOLUMES_3_SOURCE?Private Stinger setting is required}"
+        target: "/opt/cvat/cvat/settings/cvr_live.py"
+        read_only: true
+        bind: {}
+      -
+        type: "bind"
+        source: "${CVR_STINGER_CVAT_WORKER_QUALITY_REPORTS_VOLUMES_4_SOURCE?Private Stinger setting is required}"
+        target: "/opt/cvat/cvat/settings/cvr_staging.py"
+        read_only: true
+        bind: {}
+  cvat_worker_utils:
+    cgroup: "private"
+    command:
+      - "run"
+      - "worker"
+      - "${CVR_STINGER_CVAT_WORKER_UTILS_COMMAND_2?Private Stinger setting is required}"
+      - "${CVR_STINGER_CVAT_WORKER_UTILS_COMMAND_3?Private Stinger setting is required}"
+    container_name: "cvat_worker_utils"
+    entrypoint: null
+    environment:
+      CVAT_ALLOW_STATIC_CACHE: "${CVR_STINGER_CVAT_WORKER_UTILS_ENVIRONMENT_CVAT_ALLOW_STATIC_CACHE?Private Stinger setting is required}"
+      CVAT_CONFIGURATION: "production"
+      CVAT_LOG_IMPORT_ERRORS: "${CVR_STINGER_CVAT_WORKER_UTILS_ENVIRONMENT_CVAT_LOG_IMPORT_ERRORS?Private Stinger setting is required}"
+      CVAT_NUM_PROXIES: "${CVR_STINGER_CVAT_WORKER_UTILS_ENVIRONMENT_CVAT_NUM_PROXIES?Private Stinger setting is required}"
+      CVAT_POSTGRES_HOST: "${CVR_STINGER_CVAT_WORKER_UTILS_ENVIRONMENT_CVAT_POSTGRES_HOST?Private Stinger setting is required}"
+      CVAT_REDIS_INMEM_HOST: "${CVR_STINGER_CVAT_WORKER_UTILS_ENVIRONMENT_CVAT_REDIS_INMEM_HOST?Private Stinger setting is required}"
+      CVAT_REDIS_INMEM_PASSWORD: "${CVR_STINGER_CVAT_WORKER_UTILS_ENVIRONMENT_CVAT_REDIS_INMEM_PASSWORD?Private Stinger setting is required}"
+      CVAT_REDIS_INMEM_PORT: "6379"
+      CVAT_REDIS_ONDISK_HOST: "${CVR_STINGER_CVAT_WORKER_UTILS_ENVIRONMENT_CVAT_REDIS_ONDISK_HOST?Private Stinger setting is required}"
+      CVAT_REDIS_ONDISK_PORT: "6666"
+      DJANGO_LOG_SERVER_HOST: "${CVR_STINGER_CVAT_WORKER_UTILS_ENVIRONMENT_DJANGO_LOG_SERVER_HOST?Private Stinger setting is required}"
+      DJANGO_LOG_SERVER_PORT: "${CVR_STINGER_CVAT_WORKER_UTILS_ENVIRONMENT_DJANGO_LOG_SERVER_PORT?Private Stinger setting is required}"
+      DJANGO_SETTINGS_MODULE: "cvat.settings.cvr_live"
+      NUMPROCS: "1"
+      SMOKESCREEN_OPTS: "${CVR_STINGER_CVAT_WORKER_UTILS_ENVIRONMENT_SMOKESCREEN_OPTS?Private Stinger setting is required}"
+      http_proxy: "${CVR_STINGER_CVAT_WORKER_UTILS_ENVIRONMENT_HTTP_PROXY?Private Stinger setting is required}"
+      https_proxy: "${CVR_STINGER_CVAT_WORKER_UTILS_ENVIRONMENT_HTTPS_PROXY?Private Stinger setting is required}"
+      no_proxy: "${CVR_STINGER_CVAT_WORKER_UTILS_ENVIRONMENT_NO_PROXY?Private Stinger setting is required}"
+    image: "cvat/server@sha256:e4ff37f1b598b35e65d399230443c4dd4a60fe6131c8952239c7089ea3b518fb"
+    ipc: "private"
+    labels:
+      - "${CVR_STINGER_CVAT_WORKER_UTILS_LABELS_0?Private Stinger setting is required}"
+    logging:
+      driver: "json-file"
+    networks:
+      existing_network_1:
+        aliases:
+          - "cvat_worker_utils"
+    restart: "always"
+    shm_size: "67108864"
+    volumes:
+      -
+        type: "volume"
+        source: "existing_volume_3"
+        target: "/home/django/data"
+      -
+        type: "volume"
+        source: "existing_volume_7"
+        target: "/home/django/keys"
+      -
+        type: "volume"
+        source: "existing_volume_8"
+        target: "/home/django/logs"
+      -
+        type: "bind"
+        source: "${CVR_STINGER_CVAT_WORKER_UTILS_VOLUMES_3_SOURCE?Private Stinger setting is required}"
+        target: "/opt/cvat/cvat/settings/cvr_live.py"
+        read_only: true
+        bind: {}
+      -
+        type: "bind"
+        source: "${CVR_STINGER_CVAT_WORKER_UTILS_VOLUMES_4_SOURCE?Private Stinger setting is required}"
+        target: "/opt/cvat/cvat/settings/cvr_staging.py"
+        read_only: true
+        bind: {}
+  cvat_worker_webhooks:
+    cgroup: "private"
+    command:
+      - "run"
+      - "worker"
+      - "webhooks"
+      - "${CVR_STINGER_CVAT_WORKER_WEBHOOKS_COMMAND_3?Private Stinger setting is required}"
+    container_name: "cvat_worker_webhooks"
+    entrypoint: null
+    environment:
+      CVAT_ALLOW_STATIC_CACHE: "${CVR_STINGER_CVAT_WORKER_WEBHOOKS_ENVIRONMENT_CVAT_ALLOW_STATIC_CACHE?Private Stinger setting is required}"
+      CVAT_CONFIGURATION: "production"
+      CVAT_LOG_IMPORT_ERRORS: "${CVR_STINGER_CVAT_WORKER_WEBHOOKS_ENVIRONMENT_CVAT_LOG_IMPORT_ERRORS?Private Stinger setting is required}"
+      CVAT_NUM_PROXIES: "${CVR_STINGER_CVAT_WORKER_WEBHOOKS_ENVIRONMENT_CVAT_NUM_PROXIES?Private Stinger setting is required}"
+      CVAT_POSTGRES_HOST: "${CVR_STINGER_CVAT_WORKER_WEBHOOKS_ENVIRONMENT_CVAT_POSTGRES_HOST?Private Stinger setting is required}"
+      CVAT_REDIS_INMEM_HOST: "${CVR_STINGER_CVAT_WORKER_WEBHOOKS_ENVIRONMENT_CVAT_REDIS_INMEM_HOST?Private Stinger setting is required}"
+      CVAT_REDIS_INMEM_PORT: "6379"
+      CVAT_REDIS_ONDISK_HOST: "${CVR_STINGER_CVAT_WORKER_WEBHOOKS_ENVIRONMENT_CVAT_REDIS_ONDISK_HOST?Private Stinger setting is required}"
+      CVAT_REDIS_ONDISK_PORT: "6666"
+      DJANGO_LOG_SERVER_HOST: "${CVR_STINGER_CVAT_WORKER_WEBHOOKS_ENVIRONMENT_DJANGO_LOG_SERVER_HOST?Private Stinger setting is required}"
+      DJANGO_LOG_SERVER_PORT: "${CVR_STINGER_CVAT_WORKER_WEBHOOKS_ENVIRONMENT_DJANGO_LOG_SERVER_PORT?Private Stinger setting is required}"
+      DJANGO_SETTINGS_MODULE: "cvat.settings.cvr_live"
+      NUMPROCS: "1"
+      SMOKESCREEN_OPTS: "${CVR_STINGER_CVAT_WORKER_WEBHOOKS_ENVIRONMENT_SMOKESCREEN_OPTS?Private Stinger setting is required}"
+      http_proxy: "${CVR_STINGER_CVAT_WORKER_WEBHOOKS_ENVIRONMENT_HTTP_PROXY?Private Stinger setting is required}"
+      https_proxy: "${CVR_STINGER_CVAT_WORKER_WEBHOOKS_ENVIRONMENT_HTTPS_PROXY?Private Stinger setting is required}"
+      no_proxy: "${CVR_STINGER_CVAT_WORKER_WEBHOOKS_ENVIRONMENT_NO_PROXY?Private Stinger setting is required}"
+    image: "cvat/server@sha256:e4ff37f1b598b35e65d399230443c4dd4a60fe6131c8952239c7089ea3b518fb"
+    ipc: "private"
+    labels:
+      - "${CVR_STINGER_CVAT_WORKER_WEBHOOKS_LABELS_0?Private Stinger setting is required}"
+    logging:
+      driver: "json-file"
+    networks:
+      existing_network_1:
+        aliases:
+          - "cvat_worker_webhooks"
+    restart: "always"
+    shm_size: "67108864"
+    volumes:
+      -
+        type: "volume"
+        source: "existing_volume_3"
+        target: "/home/django/data"
+      -
+        type: "volume"
+        source: "existing_volume_7"
+        target: "/home/django/keys"
+      -
+        type: "volume"
+        source: "existing_volume_8"
+        target: "/home/django/logs"
+      -
+        type: "bind"
+        source: "${CVR_STINGER_CVAT_WORKER_WEBHOOKS_VOLUMES_3_SOURCE?Private Stinger setting is required}"
+        target: "/opt/cvat/cvat/settings/cvr_live.py"
+        read_only: true
+        bind: {}
+      -
+        type: "bind"
+        source: "${CVR_STINGER_CVAT_WORKER_WEBHOOKS_VOLUMES_4_SOURCE?Private Stinger setting is required}"
+        target: "/opt/cvat/cvat/settings/cvr_staging.py"
+        read_only: true
+        bind: {}
+  nuclio:
+    cgroup: "private"
+    command:
+      - "sh"
+      - "-c"
+      - "${CVR_STINGER_NUCLIO_COMMAND_2?Private Stinger setting is required}"
+    container_name: "nuclio"
+    entrypoint:
+      - "${CVR_STINGER_NUCLIO_ENTRYPOINT_0?Private Stinger setting is required}"
+    environment:
+      DYNPKG_RELEASE: "${CVR_STINGER_NUCLIO_ENVIRONMENT_DYNPKG_RELEASE?Private Stinger setting is required}"
+      NGINX_VERSION: "${CVR_STINGER_NUCLIO_ENVIRONMENT_NGINX_VERSION?Private Stinger setting is required}"
+      NJS_RELEASE: "${CVR_STINGER_NUCLIO_ENVIRONMENT_NJS_RELEASE?Private Stinger setting is required}"
+      NJS_VERSION: "${CVR_STINGER_NUCLIO_ENVIRONMENT_NJS_VERSION?Private Stinger setting is required}"
+      NUCLIO_CHECK_FUNCTION_CONTAINERS_HEALTHINESS: "${CVR_STINGER_NUCLIO_ENVIRONMENT_NUCLIO_CHECK_FUNCTION_CONTAINERS_HEALTHINESS?Private Stinger setting is required}"
+      NUCLIO_DASHBOARD_DEFAULT_FUNCTION_MOUNT_MODE: "${CVR_STINGER_NUCLIO_ENVIRONMENT_NUCLIO_DASHBOARD_DEFAULT_FUNCTION_MOUNT_MODE?Private Stinger setting is required}"
+      PATH: "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+      PKG_RELEASE: "${CVR_STINGER_NUCLIO_ENVIRONMENT_PKG_RELEASE?Private Stinger setting is required}"
+      http_proxy: null
+      https_proxy: null
+      no_proxy: "${CVR_STINGER_NUCLIO_ENVIRONMENT_NO_PROXY?Private Stinger setting is required}"
+    healthcheck:
+      test:
+        - "CMD-SHELL"
+        - "${CVR_STINGER_NUCLIO_HEALTHCHECK_TEST_1?Private Stinger setting is required}"
+      timeout: "3s"
+      interval: "1s"
+    image: "sha256:89ab8012de18358642abf97e69ecc3814d74f84820ca544aa3d355e09432241e"
+    ipc: "private"
+    labels:
+      - "${CVR_STINGER_NUCLIO_LABELS_0?Private Stinger setting is required}"
+      - "${CVR_STINGER_NUCLIO_LABELS_1?Private Stinger setting is required}"
+    logging:
+      driver: "json-file"
+      options:
+        max-file: "${CVR_STINGER_NUCLIO_LOGGING_OPTIONS_MAX_FILE?Private Stinger setting is required}"
+        max-size: "${CVR_STINGER_NUCLIO_LOGGING_OPTIONS_MAX_SIZE?Private Stinger setting is required}"
+    networks:
+      existing_network_1:
+        aliases:
+          - "nuclio"
+    ports:
+      -
+        mode: "ingress"
+        host_ip: "0.0.0.0"
+        target: 8070
+        published: "8070"
+        protocol: "tcp"
+      -
+        mode: "ingress"
+        host_ip: "::"
+        target: 8070
+        published: "8070"
+        protocol: "tcp"
+    restart: "always"
+    shm_size: "67108864"
+    stop_signal: "SIGQUIT"
+    volumes:
+      -
+        type: "bind"
+        source: "${CVR_STINGER_NUCLIO_VOLUMES_0_SOURCE?Private Stinger setting is required}"
+        target: "/var/run/docker.sock"
+        bind:
+          propagation: "rprivate"
+    working_dir: "/"
+  traefik:
+    cgroup: "private"
+    command:
+      - "${CVR_STINGER_TRAEFIK_COMMAND_0?Private Stinger setting is required}"
+    container_name: "traefik"
+    entrypoint:
+      - "${CVR_STINGER_TRAEFIK_ENTRYPOINT_0?Private Stinger setting is required}"
+    environment:
+      CVAT_HOST: "${CVR_STINGER_TRAEFIK_ENVIRONMENT_CVAT_HOST?Private Stinger setting is required}"
+      DJANGO_LOG_VIEWER_HOST: "${CVR_STINGER_TRAEFIK_ENVIRONMENT_DJANGO_LOG_VIEWER_HOST?Private Stinger setting is required}"
+      DJANGO_LOG_VIEWER_PORT: "${CVR_STINGER_TRAEFIK_ENVIRONMENT_DJANGO_LOG_VIEWER_PORT?Private Stinger setting is required}"
+      PATH: "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+      TRAEFIK_ACCESSLOG_FIELDS_DEFAULTMODE: "${CVR_STINGER_TRAEFIK_ENVIRONMENT_TRAEFIK_ACCESSLOG_FIELDS_DEFAULTMODE?Private Stinger setting is required}"
+      TRAEFIK_ACCESSLOG_FIELDS_NAMES_ClientHost: "${CVR_STINGER_TRAEFIK_ENVIRONMENT_TRAEFIK_ACCESSLOG_FIELDS_NAMES_CLIENTHOST?Private Stinger setting is required}"
+      TRAEFIK_ACCESSLOG_FIELDS_NAMES_DownstreamContentSize: "${CVR_STINGER_TRAEFIK_ENVIRONMENT_TRAEFIK_ACCESSLOG_FIELDS_NAMES_DOWNSTREAMCONTENTSIZE?Private Stinger setting is required}"
+      TRAEFIK_ACCESSLOG_FIELDS_NAMES_DownstreamStatus: "${CVR_STINGER_TRAEFIK_ENVIRONMENT_TRAEFIK_ACCESSLOG_FIELDS_NAMES_DOWNSTREAMSTATUS?Private Stinger setting is required}"
+      TRAEFIK_ACCESSLOG_FIELDS_NAMES_Duration: "${CVR_STINGER_TRAEFIK_ENVIRONMENT_TRAEFIK_ACCESSLOG_FIELDS_NAMES_DURATION?Private Stinger setting is required}"
+      TRAEFIK_ACCESSLOG_FIELDS_NAMES_RequestHost: "${CVR_STINGER_TRAEFIK_ENVIRONMENT_TRAEFIK_ACCESSLOG_FIELDS_NAMES_REQUESTHOST?Private Stinger setting is required}"
+      TRAEFIK_ACCESSLOG_FIELDS_NAMES_RequestMethod: "${CVR_STINGER_TRAEFIK_ENVIRONMENT_TRAEFIK_ACCESSLOG_FIELDS_NAMES_REQUESTMETHOD?Private Stinger setting is required}"
+      TRAEFIK_ACCESSLOG_FIELDS_NAMES_RequestPath: "${CVR_STINGER_TRAEFIK_ENVIRONMENT_TRAEFIK_ACCESSLOG_FIELDS_NAMES_REQUESTPATH?Private Stinger setting is required}"
+      TRAEFIK_ACCESSLOG_FIELDS_NAMES_RequestPort: "${CVR_STINGER_TRAEFIK_ENVIRONMENT_TRAEFIK_ACCESSLOG_FIELDS_NAMES_REQUESTPORT?Private Stinger setting is required}"
+      TRAEFIK_ACCESSLOG_FIELDS_NAMES_RequestProtocol: "${CVR_STINGER_TRAEFIK_ENVIRONMENT_TRAEFIK_ACCESSLOG_FIELDS_NAMES_REQUESTPROTOCOL?Private Stinger setting is required}"
+      TRAEFIK_ACCESSLOG_FIELDS_NAMES_RouterName: "${CVR_STINGER_TRAEFIK_ENVIRONMENT_TRAEFIK_ACCESSLOG_FIELDS_NAMES_ROUTERNAME?Private Stinger setting is required}"
+      TRAEFIK_ACCESSLOG_FIELDS_NAMES_StartUTC: "${CVR_STINGER_TRAEFIK_ENVIRONMENT_TRAEFIK_ACCESSLOG_FIELDS_NAMES_STARTUTC?Private Stinger setting is required}"
+      TRAEFIK_ACCESSLOG_FORMAT: "${CVR_STINGER_TRAEFIK_ENVIRONMENT_TRAEFIK_ACCESSLOG_FORMAT?Private Stinger setting is required}"
+      TRAEFIK_ENTRYPOINTS_web_ADDRESS: "${CVR_STINGER_TRAEFIK_ENVIRONMENT_TRAEFIK_ENTRYPOINTS_WEB_ADDRESS?Private Stinger setting is required}"
+      TRAEFIK_ENTRYPOINTS_WEB_FORWARDEDHEADERS_TRUSTEDIPS: "${CVR_STINGER_TRAEFIK_ENVIRONMENT_TRAEFIK_ENTRYPOINTS_WEB_FORWARDEDHEADERS_TRUSTEDIPS?Private Stinger setting is required}"
+      TRAEFIK_LOG_FORMAT: "${CVR_STINGER_TRAEFIK_ENVIRONMENT_TRAEFIK_LOG_FORMAT?Private Stinger setting is required}"
+      TRAEFIK_LOG_LEVEL: "${CVR_STINGER_TRAEFIK_ENVIRONMENT_TRAEFIK_LOG_LEVEL?Private Stinger setting is required}"
+      TRAEFIK_PROVIDERS_DOCKER_EXPOSEDBYDEFAULT: "${CVR_STINGER_TRAEFIK_ENVIRONMENT_TRAEFIK_PROVIDERS_DOCKER_EXPOSEDBYDEFAULT?Private Stinger setting is required}"
+      TRAEFIK_PROVIDERS_DOCKER_NETWORK: "${CVR_STINGER_TRAEFIK_ENVIRONMENT_TRAEFIK_PROVIDERS_DOCKER_NETWORK?Private Stinger setting is required}"
+      TRAEFIK_PROVIDERS_FILE_DIRECTORY: "${CVR_STINGER_TRAEFIK_ENVIRONMENT_TRAEFIK_PROVIDERS_FILE_DIRECTORY?Private Stinger setting is required}"
+    image: "sha256:346bc28a43a529fc272f5a52b2853a8ad9acc33522047a59b15b017591a30cb7"
+    ipc: "private"
+    labels:
+      - "${CVR_STINGER_TRAEFIK_LABELS_0?Private Stinger setting is required}"
+      - "${CVR_STINGER_TRAEFIK_LABELS_1?Private Stinger setting is required}"
+      - "${CVR_STINGER_TRAEFIK_LABELS_2?Private Stinger setting is required}"
+      - "${CVR_STINGER_TRAEFIK_LABELS_3?Private Stinger setting is required}"
+      - "${CVR_STINGER_TRAEFIK_LABELS_4?Private Stinger setting is required}"
+      - "${CVR_STINGER_TRAEFIK_LABELS_5?Private Stinger setting is required}"
+      - "${CVR_STINGER_TRAEFIK_LABELS_6?Private Stinger setting is required}"
+    logging:
+      driver: "json-file"
+      options:
+        max-file: "${CVR_STINGER_TRAEFIK_LOGGING_OPTIONS_MAX_FILE?Private Stinger setting is required}"
+        max-size: "${CVR_STINGER_TRAEFIK_LOGGING_OPTIONS_MAX_SIZE?Private Stinger setting is required}"
+    networks:
+      existing_network_1:
+        aliases:
+          - "traefik"
+    ports:
+      -
+        mode: "ingress"
+        host_ip: "0.0.0.0"
+        target: 8080
+        published: "8080"
+        protocol: "tcp"
+      -
+        mode: "ingress"
+        host_ip: "::"
+        target: 8080
+        published: "8080"
+        protocol: "tcp"
+      -
+        mode: "ingress"
+        host_ip: "0.0.0.0"
+        target: 8090
+        published: "8090"
+        protocol: "tcp"
+      -
+        mode: "ingress"
+        host_ip: "::"
+        target: 8090
+        published: "8090"
+        protocol: "tcp"
+    restart: "always"
+    shm_size: "67108864"
+    volumes:
+      -
+        type: "bind"
+        source: "${CVR_STINGER_TRAEFIK_VOLUMES_0_SOURCE?Private Stinger setting is required}"
+        target: "/etc/traefik/rules/grafana_conf.yml"
+        read_only: true
+        bind:
+          propagation: "rprivate"
+      -
+        type: "bind"
+        source: "${CVR_STINGER_TRAEFIK_VOLUMES_1_SOURCE?Private Stinger setting is required}"
+        target: "/var/run/docker.sock"
+        read_only: true
+        bind:
+          propagation: "rprivate"
+    working_dir: "/"
+volumes:
+  existing_volume_1:
+    name: "${CVR_STINGER_VOLUMES_EXISTING_VOLUME_1_NAME?Private Stinger setting is required}"
+    external: true
+  existing_volume_2:
+    name: "${CVR_STINGER_VOLUMES_EXISTING_VOLUME_2_NAME?Private Stinger setting is required}"
+    external: true
+  existing_volume_3:
+    name: "${CVR_STINGER_VOLUMES_EXISTING_VOLUME_3_NAME?Private Stinger setting is required}"
+    external: true
+  existing_volume_4:
+    name: "${CVR_STINGER_VOLUMES_EXISTING_VOLUME_4_NAME?Private Stinger setting is required}"
+    external: true
+  existing_volume_5:
+    name: "${CVR_STINGER_VOLUMES_EXISTING_VOLUME_5_NAME?Private Stinger setting is required}"
+    external: true
+  existing_volume_6:
+    name: "${CVR_STINGER_VOLUMES_EXISTING_VOLUME_6_NAME?Private Stinger setting is required}"
+    external: true
+  existing_volume_7:
+    name: "${CVR_STINGER_VOLUMES_EXISTING_VOLUME_7_NAME?Private Stinger setting is required}"
+    external: true
+  existing_volume_8:
+    name: "${CVR_STINGER_VOLUMES_EXISTING_VOLUME_8_NAME?Private Stinger setting is required}"
+    external: true
+x-backend-deps:
+  cvat_clickhouse:
+    condition: "service_started"
+  cvat_db:
+    condition: "service_started"
+  cvat_redis_inmem:
+    condition: "service_started"
+  cvat_redis_ondisk:
+    condition: "service_started"
+x-backend-env:
+  CVAT_ALLOW_STATIC_CACHE: "no"
+  CVAT_DEFAULT_BACKING_CS_ID: null
+  CVAT_LOG_IMPORT_ERRORS: "true"
+  CVAT_NUM_PROXIES: "1"
+  CVAT_POSTGRES_HOST: "cvat_db"
+  CVAT_REDIS_INMEM_HOST: "cvat_redis_inmem"
+  CVAT_REDIS_INMEM_PORT: 6379
+  CVAT_REDIS_ONDISK_HOST: "cvat_redis_ondisk"
+  CVAT_REDIS_ONDISK_PORT: 6666
+  DJANGO_LOG_SERVER_HOST: "vector"
+  DJANGO_LOG_SERVER_PORT: 8282
+  SMOKESCREEN_OPTS: ""
+  no_proxy: "clickhouse,grafana,vector,nuclio,opa,clickhouse,grafana,vector,nuclio,opa,"
+x-clickhouse-env:
+  CLICKHOUSE_DB: "cvat"
+  CLICKHOUSE_HOST: "clickhouse"
+  CLICKHOUSE_PASSWORD: "${CVR_STINGER_X_CLICKHOUSE_ENV_CLICKHOUSE_PASSWORD?Private Stinger setting is required}"
+  CLICKHOUSE_PORT: 8123
+  CLICKHOUSE_USER: "user"
